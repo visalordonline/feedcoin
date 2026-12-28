@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iTrack Pro v3.7.4 | Advanced Device Locator</title>
+  <style>
+    :root {
+      --bg-dark: #030905;
+      --bg-panel: #06140b;
+      --bg-panel-alt: #081b0f;
+      --border-green: #114c27;
+      --neon-green: #1aff64;
+      --neon-green-dim: #0ea842;
+      --neon-red: #ff3b3b;
+      --neon-red-bg: rgba(255, 59, 59, 0.1);
+      --text-main: #d9f5e3;
+      --text-dim: #73a384;
+      --font-mono: 'Consolas', 'Courier New', monospace;
+      --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(26, 255, 100, 0.08), transparent 55%),
+        linear-gradient(rgba(17, 76, 39, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17, 76, 39, 0.12) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    /* TOP TITLE BAR */
+    .topbar {
+      height: 52px;
+      background: linear-gradient(90deg, #041208, #082011, #041208);
+      border-bottom: 1px solid var(--border-green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      box-shadow: 0 0 18px rgba(26, 255, 100, 0.12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid var(--neon-green);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--neon-green);
+      box-shadow: 0 0 10px rgba(26, 255, 100, 0.45);
+      font-size: 14px;
+    }
+
+    .brand span.sep {
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .server-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--neon-green);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon-green);
+      box-shadow: 0 0 8px var(--neon-green);
+      display: inline-block;
+    }
+
+    .dot.red {
+      background: var(--neon-red);
+      box-shadow: 0 0 8px var(--neon-red);
+    }
+
+    .btn-top-add {
+      background: rgba(26, 255, 100, 0.12);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-top-add:hover {
+      background: var(--neon-green);
+      color: #030905;
+      box-shadow: 0 0 12px rgba(26, 255, 100, 0.5);
+    }
+
+    .win-controls {
+      display: flex;
+      gap: 12px;
+      color: var(--text-dim);
+      font-size: 14px;
+      user-select: none;
+    }
+
+    /* MAIN LAYOUT */
+    .app-shell {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 205px 1fr;
+      min-height: calc(100vh - 52px - 32px);
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      background: #040d07;
+      border-right: 1px solid var(--border-green);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: var(--text-dim);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item:hover {
+      color: var(--text-main);
+      background: rgba(26, 255, 100, 0.06);
+    }
+
+    .nav-item.active {
+      color: var(--neon-green);
+      background: rgba(26, 255, 100, 0.12);
+      border-color: var(--border-green);
+      box-shadow: inset 3px 0 0 var(--neon-green);
+    }
+
+    .nav-icon {
+      width: 18px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    /* CONTENT AREA */
+    .main-content {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .upper-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-green);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-header {
+      padding: 10px 14px;
+      background: rgba(17, 76, 39, 0.18);
+      border-bottom: 1px solid var(--border-green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--neon-green);
+    }
+
+    /* DEVICE INFO PANEL */
+    .device-body {
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1.5px dashed var(--border-green);
+      display: grid;
+      place-items: center;
+      color: var(--neon-green);
+      font-size: 24px;
+    }
+
+    .empty-state h3 {
+      font-size: 16px;
+      color: var(--text-main);
+    }
+
+    .empty-state p {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      max-width: 280px;
+      line-height: 1.45;
+    }
+
+    .btn-primary-glow {
+      background: linear-gradient(135deg, #11a341, #1aff64);
+      color: #030905;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(26, 255, 100, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary-glow:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 24px rgba(26, 255, 100, 0.6);
+    }
+
+    /* POPULATED DEVICE VIEW */
+    .device-loaded {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .device-top-row {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .phone-mockup-wrap {
+      width: 118px;
+      height: 198px;
+      background: #030805;
+      border: 1px solid #164f2a;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      padding: 8px;
+      flex-shrink: 0;
+    }
+
+    .device-meta {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .device-meta h2 {
+      font-size: 20px;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .meta-label {
+      color: var(--text-dim);
+      min-width: 74px;
+    }
+
+    .meta-val {
+      color: var(--text-main);
+      font-family: var(--font-mono);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .status-badge.offline {
+      color: var(--neon-red);
+      background: rgba(255, 59, 59, 0.14);
+      border: 1px solid rgba(255, 59, 59, 0.4);
+    }
+
+    .status-badge.online {
+      color: var(--neon-green);
+      background: rgba(26, 255, 100, 0.14);
+      border: 1px solid rgba(26, 255, 100, 0.45);
+    }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .alert-box.offline {
+      background: var(--neon-red-bg);
+      border: 1px solid rgba(255, 59, 59, 0.45);
+      color: #ff6b6b;
+    }
+
+    .alert-box.online {
+      background: rgba(26, 255, 100, 0.08);
+      border: 1px solid rgba(26, 255, 100, 0.45);
+      color: var(--neon-green);
+    }
+
+    .alert-icon {
+      font-size: 24px;
+    }
+
+    .alert-text strong {
+      display: block;
+      font-size: 13.5px;
+      margin-bottom: 2px;
+    }
+
+    .alert-text span {
+      font-size: 12px;
+      color: var(--text-main);
+    }
+
+    .location-card {
+      background: rgba(8, 27, 15, 0.7);
+      border: 1px solid var(--border-green);
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .location-card h4 {
+      font-size: 12.5px;
+      color: var(--neon-green);
+      margin-bottom: 2px;
+    }
+
+    /* MAP PANEL */
+    .map-controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .map-tab {
+      background: #041008;
+      border: 1px solid var(--border-green);
+      color: var(--text-dim);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .map-tab.active {
+      background: rgba(26, 255, 100, 0.16);
+      color: var(--neon-green);
+      border-color: var(--neon-green);
+    }
+
+    .playback-btn {
+      background: #041008;
+      border: 1px solid var(--border-green);
+      color: var(--text-main);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .playback-btn:hover:not(:disabled) {
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    .playback-btn.playing {
+      background: rgba(26, 255, 100, 0.18);
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+      box-shadow: 0 0 8px rgba(26, 255, 100, 0.35);
+    }
+
+    .playback-btn.paused {
+      background: rgba(255, 184, 0, 0.14);
+      border-color: #ffb800;
+      color: #ffb800;
+    }
+
+    .playback-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .map-stage {
+      position: relative;
+      flex: 1;
+      min-height: 290px;
+      overflow: hidden;
+      background-color: #0b1812;
+      background-image:
+        radial-gradient(circle at 30% 40%, rgba(28, 82, 52, 0.35), transparent 50%),
+        radial-gradient(circle at 75% 65%, rgba(18, 62, 74, 0.35), transparent 45%),
+        linear-gradient(rgba(26, 255, 100, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26, 255, 100, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      cursor: grab;
+    }
+
+    .map-stage.satellite {
+      background-color: #0d1d14;
+      background-image:
+        radial-gradient(ellipse at 20% 30%, rgba(35, 76, 48, 0.65), transparent 55%),
+        radial-gradient(ellipse at 70% 25%, rgba(19, 54, 46, 0.65), transparent 50%),
+        radial-gradient(ellipse at 80% 70%, rgba(22, 48, 68, 0.7), transparent 45%),
+        repeating-linear-gradient(35deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 2px, transparent 2px, transparent 16px);
+    }
+
+    .map-canvas-inner {
+      position: absolute;
+      inset: 0;
+      transform-origin: center center;
+      transition: transform 0.2s ease-out;
+    }
+
+    .map-road {
+      position: absolute;
+      background: rgba(130, 175, 148, 0.16);
+      transform-origin: left center;
+    }
+
+    .map-label {
+      position: absolute;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 2px 6px #000;
+      pointer-events: none;
+    }
+
+    .map-pin-wrapper {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .pin-pulse {
+      position: absolute;
+      bottom: -8px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 59, 59, 0.25);
+      border: 1.5px solid var(--neon-red);
+      animation: pulseRing 1.8s infinite ease-out;
+    }
+
+    .map-pin-wrapper.online .pin-pulse {
+      background: rgba(26, 255, 100, 0.22);
+      border-color: var(--neon-green);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.5); opacity: 1; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    .pin-tooltip {
+      position: absolute;
+      left: 34px;
+      bottom: 8px;
+      background: rgba(4, 14, 8, 0.92);
+      border: 1px solid var(--border-green);
+      padding: 6px 10px;
+      border-radius: 5px;
+      white-space: nowrap;
+      font-size: 11px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    .pin-tooltip strong {
+      color: var(--neon-green);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .pin-tooltip.offline strong {
+      color: var(--neon-red);
+    }
+
+    .map-zoom-controls {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 6;
+    }
+
+    .zoom-btn {
+      width: 30px;
+      height: 30px;
+      background: rgba(4, 14, 8, 0.9);
+      border: 1px solid var(--border-green);
+      color: var(--text-main);
+      border-radius: 4px;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .zoom-btn:hover {
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    /* LOWER GRID: ACTIVITY LOG & QUICK ACTIONS */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 14px;
+    }
+
+    .log-body {
+      background: #030905;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      height: 145px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .log-line {
+      color: var(--text-main);
+    }
+
+    .log-line .check {
+      color: var(--neon-green);
+      margin-right: 6px;
+    }
+
+    .log-line .warn {
+      color: var(--neon-red);
+      margin-right: 6px;
+    }
+
+    .log-line .time {
+      color: var(--text-dim);
+      margin-right: 6px;
+    }
+
+    .actions-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: #07190d;
+      border: 1px solid var(--border-green);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+      background: rgba(26, 255, 100, 0.08);
+    }
+
+    .action-btn.danger:hover {
+      border-color: var(--neon-red);
+      color: var(--neon-red);
+      background: rgba(255, 59, 59, 0.08);
+    }
+
+    /* FOOTER */
+    .statusbar {
+      height: 32px;
+      background: #040d07;
+      border-top: 1px solid var(--border-green);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+
+    .statusbar strong {
+      color: var(--neon-green);
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: #06140b;
+      border: 1px solid var(--neon-green);
+      border-radius: 10px;
+      box-shadow: 0 0 35px rgba(26, 255, 100, 0.22);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      background: rgba(17, 76, 39, 0.25);
+      border-bottom: 1px solid var(--border-green);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--neon-green);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      color: #fff;
+    }
+
+    .modal-form {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select {
+      background: #030b06;
+      border: 1px solid var(--border-green);
+      color: var(--text-main);
+      padding: 9px 11px;
+      border-radius: 5px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--neon-green);
+      box-shadow: 0 0 8px rgba(26, 255, 100, 0.25);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border-green);
+      color: var(--text-dim);
+      padding: 9px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      color: #fff;
+      border-color: var(--text-main);
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 44px;
+      right: 18px;
+      background: #061b0e;
+      border: 1px solid var(--neon-green);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      box-shadow: 0 0 18px rgba(26, 255, 100, 0.3);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-green);
+      }
+      .upper-grid, .lower-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">◎</div>
+      <span>iTrack Pro v3.7.4</span>
+      <span class="sep">|</span>
+      <span style="font-weight: 400; color: #a7d4b6;">Advanced Device Locator</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-top-add" id="topAddBtn">+ Add Phone Info</button>
+      <div class="server-status">
+        <span class="dot"></span>
+        <span>Connected to Apple Servers...</span>
+      </div>
+      <div class="win-controls">
+        <span>—</span>
+        <span>□</span>
+        <span>×</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="nav-item active" data-tab="Device Tracker"><span class="nav-icon">◎</span> Device Tracker</div>
+      <div class="nav-item" data-tab="Live Location"><span class="nav-icon">●</span> Live Location</div>
+      <div class="nav-item" data-tab="History Logs"><span class="nav-icon">▤</span> History Logs</div>
+      <div class="nav-item" data-tab="Remote Controls"><span class="nav-icon">⌘</span> Remote Controls</div>
+      <div class="nav-item" data-tab="Security Check"><span class="nav-icon">⛨</span> Security Check</div>
+      <div class="nav-item" data-tab="Settings"><span class="nav-icon">⚙</span> Settings</div>
+      <div class="nav-item" data-tab="About"><span class="nav-icon">ℹ</span> About</div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <div class="upper-grid">
+        <!-- LEFT: DEVICE INFO PANEL -->
+        <section class="panel">
+          <div class="panel-header">
+            <span id="deviceHeaderTitle">● Awaiting Device Information...</span>
+            <button class="map-tab" id="editInfoBtn" style="display:none;">Edit Info</button>
+          </div>
+
+          <div class="device-body">
+            <!-- EMPTY STATE (INITIAL) -->
+            <div class="empty-state" id="emptyState">
+              <div class="empty-icon">📱</div>
+              <h3>No Device Added Yet</h3>
+              <p>Click the button below to enter the phone name, brand, IMEI / Tel, Nigerian state, address, and Online/Offline status.</p>
+              <button class="btn-primary-glow" id="openModalBtn">+ Add Phone Info</button>
+            </div>
+
+            <!-- POPULATED DEVICE INFO -->
+            <div class="device-loaded" id="deviceLoaded">
+              <div class="device-top-row">
+                <div class="phone-mockup-wrap" id="phoneMockupContainer"></div>
+                <div class="device-meta">
+                  <h2 id="dispName">—</h2>
+                  <div class="meta-row">
+                    <span class="meta-label">Brand:</span>
+                    <span class="meta-val" id="dispBrand">—</span>
+                  </div>
+                  <div class="meta-row">
+                    <span class="meta-label">IMEI / Tel:</span>
+                    <span class="meta-val" id="dispImei">—</span>
+                  </div>
+                  <div class="meta-row" style="align-items:center; margin-top:4px;">
+                    <span class="meta-label">Status:</span>
+                    <span class="status-badge offline" id="dispStatusBadge">● Offline</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="alert-box offline" id="dispAlertBox">
+                <div class="alert-icon" id="dispAlertIcon">▲</div>
+                <div class="alert-text">
+                  <strong id="dispAlertTitle">Device Currently Offline</strong>
+                  <span id="dispAlertSub">Last Seen: Waiting for data...</span>
+                </div>
+              </div>
+
+              <div class="location-card">
+                <h4 id="dispLocHeader">📍 Location Info (Last Known)</h4>
+                <div class="meta-row">
+                  <span class="meta-label">Location:</span>
+                  <span class="meta-val" id="dispLocation">—</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Coordinates:</span>
+                  <span class="meta-val" id="dispCoords">—</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Accuracy:</span>
+                  <span class="meta-val" id="dispAccuracy">± 24 m</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT: MAP PANEL -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="map-controls-bar">
+              <button class="map-tab active" id="tabMapView">Map View</button>
+              <button class="map-tab" id="tabSatellite">Satellite</button>
+            </div>
+            <div class="map-controls-bar">
+              <button class="playback-btn" id="btnPlay" disabled>▶ Play</button>
+              <button class="playback-btn" id="btnPause" disabled>⏸ Pause</button>
+            </div>
+          </div>
+
+          <div class="map-stage" id="mapStage">
+            <div class="map-canvas-inner" id="mapCanvasInner">
+              <!-- Stylized roads -->
+              <div class="map-road" style="width:120%; height:4px; top:38%; left:-10%; transform:rotate(12deg);"></div>
+              <div class="map-road" style="width:120%; height:3px; top:68%; left:-10%; transform:rotate(-8deg);"></div>
+              <div class="map-road" style="width:90%; height:5px; top:10%; left:42%; transform:rotate(74deg);"></div>
+              <div class="map-road" style="width:70%; height:3px; top:20%; left:18%; transform:rotate(102deg);"></div>
+
+              <div class="map-label" id="mapCityLabel" style="top:32%; left:54%;">Nigeria</div>
+              <div class="map-label" id="mapStateLabel" style="top:74%; left:24%; font-size:11.5px; color:#b3d7bf;">Select a device</div>
+
+              <!-- PIN -->
+              <div class="map-pin-wrapper" id="mapPin">
+                <div class="pin-pulse"></div>
+                <svg width="28" height="36" viewBox="0 0 28 36" fill="none">
+                  <path id="pinPath" d="M14 0C6.268 0 0 6.268 0 14c0 10.5 14 22 14 22s14-11.5 14-22C28 6.268 21.732 0 14 0z" fill="#ff3b3b"/>
+                  <circle cx="14" cy="14" r="5.5" fill="#030905"/>
+                </svg>
+                <div class="pin-tooltip offline" id="pinTooltip">
+                  <strong id="pinTooltipTitle">Last Seen</strong>
+                  <span id="pinTooltipTime">Offline</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="map-zoom-controls">
+              <button class="zoom-btn" id="zoomIn">+</button>
+              <button class="zoom-btn" id="zoomOut">−</button>
+              <button class="zoom-btn" id="recenter" title="Recenter">◎</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- LOWER GRID -->
+      <div class="lower-grid">
+        <section class="panel">
+          <div class="panel-header">
+            <span>Activity Log</span>
+          </div>
+          <div class="log-body" id="activityLog"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <span>Quick Actions</span>
+          </div>
+          <div class="actions-body">
+            <button class="action-btn" data-action="Locate Device">◎ Locate Device</button>
+            <button class="action-btn" data-action="View History">↺ View History</button>
+            <button class="action-btn" data-action="Send Alert">🔔 Send Alert</button>
+            <button class="action-btn danger" data-action="Lock Device">🔒 Lock Device</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span><span class="dot" style="margin-right:6px;"></span><strong>System Status:</strong> Stable</span>
+    <span>|</span>
+    <span id="footerMode">Tracking Mode: Standby</span>
+  </footer>
+
+  <!-- ADD PHONE INFO MODAL -->
+  <div class="modal-backdrop" id="phoneModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>Add Phone Information</span>
+        <button class="modal-close" id="closeModalBtn">×</button>
+      </div>
+      <form class="modal-form" id="phoneForm">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="phoneBrand">Phone Brand</label>
+            <select id="phoneBrand" required>
+              <option value="iPhone">iPhone</option>
+              <option value="Samsung">Samsung</option>
+              <option value="Itel">Itel</option>
+              <option value="Item / GPS Tracker">Item / GPS Tracker</option>
+              <option value="Google Pixel">Google Pixel</option>
+              <option value="Xiaomi / Redmi">Xiaomi / Redmi</option>
+              <option value="Tecno">Tecno</option>
+              <option value="Infinix">Infinix</option>
+              <option value="OnePlus">OnePlus</option>
+              <option value="Oppo">Oppo</option>
+              <option value="Vivo">Vivo</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="phoneStatus">Status</label>
+            <select id="phoneStatus" required>
+              <option value="OFFLINE">OFFLINE</option>
+              <option value="ONLINE">ONLINE</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="phoneName">Phone Name</label>
+          <input type="text" id="phoneName" placeholder="e.g. iPhone 15 Pro / Itel S24" required />
+        </div>
+
+        <div class="form-group">
+          <label for="phoneImei">IMEI or Tel</label>
+          <input type="text" id="phoneImei" placeholder="e.g. 354829104928172 or +234 803..." required />
+        </div>
+
+        <div class="form-group">
+          <label for="phoneState">State (Nigeria)</label>
+          <select id="phoneState" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="phoneAddress">Address</label>
+          <input type="text" id="phoneAddress" placeholder="e.g. Total Iwofe, Port Harcourt" required />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary-glow">Save & Track Device</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // All 36 Nigerian States + FCT with approximate base coordinates
+    const NIGERIA_STATES = {
+      "Abia": [5.4527, 7.5248], "Adamawa": [9.3265, 12.3984], "Akwa Ibom": [5.0377, 7.9128],
+      "Anambra": [6.2209, 6.9370], "Bauchi": [10.3010, 9.8237], "Bayelsa": [4.7719, 6.0699],
+      "Benue": [7.3369, 8.7404], "Borno": [11.8333, 13.1500], "Cross River": [5.8702, 8.5988],
+      "Delta": [5.5320, 5.8987], "Ebonyi": [6.2649, 8.0137], "Edo": [6.6342, 5.9304],
+      "Ekiti": [7.7190, 5.3110], "Enugu": [6.5364, 7.4356], "FCT (Abuja)": [9.0765, 7.3986],
+      "Gombe": [10.2897, 11.1673], "Imo": [5.5720, 7.0588], "Jigawa": [12.2280, 9.5616],
+      "Kaduna": [10.5105, 7.4165], "Kano": [12.0022, 8.5920], "Katsina": [12.9816, 7.6223],
+      "Kebbi": [12.4539, 4.1975], "Kogi": [7.7337, 6.6906], "Kwara": [8.9669, 4.3874],
+      "Lagos": [6.5244, 3.3792], "Nasarawa": [8.4998, 8.1997], "Niger": [9.9309, 5.5983],
+      "Ogun": [7.1608, 3.3483], "Ondo": [7.2508, 5.2103], "Osun": [7.5629, 4.5200],
+      "Oyo": [7.8430, 3.9368], "Plateau": [9.2182, 9.5179], "Rivers": [4.8391, 6.8503],
+      "Sokoto": [13.0059, 5.2476], "Taraba": [7.9994, 10.7740], "Yobe": [12.2939, 11.4390],
+      "Zamfara": [12.1222, 6.2236]
+    };
+
+    // Populate state dropdown
+    const stateSelect = document.getElementById('phoneState');
+    Object.keys(NIGERIA_STATES).forEach(st => {
+      const opt = document.createElement('option');
+      opt.value = st;
+      opt.textContent = st;
+      if (st === 'Rivers') opt.selected = true;
+      stateSelect.appendChild(opt);
+    });
+
+    // Phone SVG mockups by brand
+    function getPhoneSVG(brand) {
+      if (brand === 'Item / GPS Tracker') {
+        return `
+          <svg width="86" height="110" viewBox="0 0 86 110" fill="none">
+            <circle cx="43" cy="55" r="36" fill="#0d1e13" stroke="#1aff64" stroke-width="2.5"/>
+            <circle cx="43" cy="55" r="24" fill="#06140b" stroke="#114c27" stroke-width="1.5"/>
+            <circle cx="43" cy="55" r="8" fill="#1aff64"/>
+            <path d="M43 10v10M43 90v10M8 55h10M68 55h10" stroke="#1aff64" stroke-width="2" stroke-linecap="round"/>
+          </svg>`;
+      }
+      if (brand === 'Itel') {
+        return `
+          <svg width="92" height="176" viewBox="0 0 92 176" fill="none">
+            <rect x="4" y="4" width="84" height="168" rx="14" fill="#141816" stroke="#ff3b3b" stroke-width="2"/>
+            <rect x="12" y="14" width="32" height="52" rx="10" fill="#0b0e0c" stroke="#2c3330"/>
+            <circle cx="28" cy="28" r="9" fill="#1c2420" stroke="#ff3b3b" stroke-width="1.5"/>
+            <circle cx="28" cy="51" r="9" fill="#1c2420" stroke="#44524a" stroke-width="1.5"/>
+            <circle cx="28" cy="28" r="3.5" fill="#050806"/>
+            <circle cx="28" cy="51" r="3.5" fill="#050806"/>
+            <text x="46" y="140" text-anchor="middle" fill="#ff3b3b" font-size="13" font-weight="700" font-family="sans-serif">itel</text>
+          </svg>`;
+      }
+      if (brand === 'Samsung') {
+        return `
+          <svg width="92" height="176" viewBox="0 0 92 176" fill="none">
+            <rect x="4" y="4" width="84" height="168" rx="10" fill="#13191e" stroke="#4a6375" stroke-width="2"/>
+            <circle cx="24" cy="26" r="8" fill="#080c0f" stroke="#5d7b8f" stroke-width="1.5"/>
+            <circle cx="24" cy="48" r="8" fill="#080c0f" stroke="#5d7b8f" stroke-width="1.5"/>
+            <circle cx="24" cy="70" r="8" fill="#080c0f" stroke="#5d7b8f" stroke-width="1.5"/>
+            <circle cx="42" cy="36" r="3.5" fill="#d9e5ed"/>
+            <text x="46" y="142" text-anchor="middle" fill="#89a8bd" font-size="9" font-weight="700" font-family="sans-serif" letter-spacing="1.5">SAMSUNG</text>
+          </svg>`;
+      }
+      if (brand === 'Google Pixel') {
+        return `
+          <svg width="92" height="176" viewBox="0 0 92 176" fill="none">
+            <rect x="4" y="4" width="84" height="168" rx="16" fill="#181c1a" stroke="#5e7266" stroke-width="2"/>
+            <rect x="4" y="28" width="84" height="26" rx="4" fill="#0c0f0e" stroke="#3d4c43"/>
+            <rect x="14" y="33" width="38" height="16" rx="8" fill="#19211d"/>
+            <circle cx="24" cy="41" r="5" fill="#060908" stroke="#62806d"/>
+            <circle cx="41" cy="41" r="5" fill="#060908" stroke="#62806d"/>
+            <text x="46" y="138" text-anchor="middle" fill="#8fa899" font-size="18" font-weight="700" font-family="sans-serif">G</text>
+          </svg>`;
+      }
+      // Default iPhone / other smartphones
+      return `
+        <svg width="92" height="176" viewBox="0 0 92 176" fill="none">
+          <rect x="4" y="4" width="84" height="168" rx="18" fill="#151b18" stroke="#3c5446" stroke-width="2"/>
+          <rect x="11" y="12" width="38" height="42" rx="10" fill="#0b0f0d" stroke="#2f4237"/>
+          <circle cx="22" cy="23" r="7.5" fill="#1a241f" stroke="#527560" stroke-width="1.5"/>
+          <circle cx="22" cy="42" r="7.5" fill="#1a241f" stroke="#527560" stroke-width="1.5"/>
+          <circle cx="38" cy="32.5" r="7.5" fill="#1a241f" stroke="#527560" stroke-width="1.5"/>
+          <circle cx="22" cy="23" r="3" fill="#050806"/>
+          <circle cx="22" cy="42" r="3" fill="#050806"/>
+          <circle cx="38" cy="32.5" r="3" fill="#050806"/>
+          <circle cx="46" cy="96" r="10" fill="none" stroke="#3a5244" stroke-width="1.5"/>
+        </svg>`;
+    }
+
+    // Logging helper
+    const logContainer = document.getElementById('activityLog');
+    function addLog(message, isWarn = false) {
+      const now = new Date().toTimeString().split(' ')[0];
+      const div = document.createElement('div');
+      div.className = 'log-line';
+      div.innerHTML = `<span class="${isWarn ? 'warn' : 'check'}">${isWarn ? '!' : '✓'}</span><span class="time">[${now}]</span> ${message}`;
+      logContainer.appendChild(div);
+      logContainer.scrollTop = logContainer.scrollHeight;
+    }
+
+    addLog('System initialized. Standby mode active.');
+    addLog('Awaiting user to add phone information...');
+
+    // Toast helper
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    // Modal controls
+    const phoneModal = document.getElementById('phoneModal');
+    const openModal = () => phoneModal.classList.add('open');
+    const closeModal = () => phoneModal.classList.remove('open');
+
+    document.getElementById('openModalBtn').addEventListener('click', openModal);
+    document.getElementById('topAddBtn').addEventListener('click', openModal);
+    document.getElementById('editInfoBtn').addEventListener('click', openModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+
+    // Real-time movement state
+    let currentDevice = null;
+    let isPlaying = false;
+    let animFrameId = null;
+    let pinX = 50; // percent
+    let pinY = 50; // percent
+    let dirX = 0.045;
+    let dirY = 0.025;
+    let lastLogTime = 0;
+
+    const mapPin = document.getElementById('mapPin');
+    const pinPath = document.getElementById('pinPath');
+    const pinTooltip = document.getElementById('pinTooltip');
+    const pinTooltipTitle = document.getElementById('pinTooltipTitle');
+    const pinTooltipTime = document.getElementById('pinTooltipTime');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnPause = document.getElementById('btnPause');
+    const footerMode = document.getElementById('footerMode');
+
+    function updatePlaybackButtons() {
+      if (!currentDevice) {
+        btnPlay.disabled = true;
+        btnPause.disabled = true;
+        btnPlay.classList.remove('playing');
+        btnPause.classList.remove('paused');
+        return;
+      }
+      btnPlay.disabled = false;
+      btnPause.disabled = false;
+      if (isPlaying) {
+        btnPlay.classList.add('playing');
+        btnPause.classList.remove('paused');
+        footerMode.textContent = 'Tracking Mode: Live Real-Time Movement';
+      } else {
+        btnPlay.classList.remove('playing');
+        btnPause.classList.add('paused');
+        footerMode.textContent = 'Tracking Mode: Paused';
+      }
+    }
+
+    function stepMovement(timestamp) {
+      if (!isPlaying || !currentDevice) return;
+
+      // Smooth slow real-time drift
+      pinX += dirX;
+      pinY += dirY;
+
+      // Gentle random steering
+      if (Math.random() < 0.02) {
+        dirX += (Math.random() - 0.5) * 0.02;
+        dirY += (Math.random() - 0.5) * 0.02;
+        const speed = Math.hypot(dirX, dirY) || 0.01;
+        const target = 0.05;
+        dirX = (dirX / speed) * target;
+        dirY = (dirY / speed) * target;
+      }
+
+      // Bounce inside visible map area
+      if (pinX < 20 || pinX > 80) dirX *= -1;
+      if (pinY < 24 || pinY > 78) dirY *= -1;
+
+      mapPin.style.left = `${pinX}%`;
+      mapPin.style.top = `${pinY}%`;
+
+      // Update live coordinates
+      const latOffset = (50 - pinY) * 0.0004;
+      const lngOffset = (pinX - 50) * 0.0004;
+      const lat = (currentDevice.baseLat + latOffset).toFixed(4);
+      const lng = (currentDevice.baseLng + lngOffset).toFixed(4);
+      document.getElementById('dispCoords').textContent = `${lat}° N, ${lng}° E`;
+
+      if (timestamp - lastLogTime > 3000) {
+        lastLogTime = timestamp;
+        addLog(`Live GPS update: ${lat}° N, ${lng}° E`);
+      }
+
+      animFrameId = requestAnimationFrame(stepMovement);
+    }
+
+    function startMovement() {
+      if (!currentDevice) return;
+      if (isPlaying) return;
+      isPlaying = true;
+      updatePlaybackButtons();
+      addLog('Live location playback started (Play).');
+      animFrameId = requestAnimationFrame(stepMovement);
+    }
+
+    function pauseMovement() {
+      if (!currentDevice) return;
+      isPlaying = false;
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      updatePlaybackButtons();
+      addLog('Live location playback paused (Pause).', true);
+    }
+
+    btnPlay.addEventListener('click', startMovement);
+    btnPause.addEventListener('click', pauseMovement);
+
+    // Handle form submission
+    document.getElementById('phoneForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const brand = document.getElementById('phoneBrand').value;
+      const status = document.getElementById('phoneStatus').value;
+      const name = document.getElementById('phoneName').value.trim();
+      const imei = document.getElementById('phoneImei').value.trim();
+      const state = document.getElementById('phoneState').value;
+      const address = document.getElementById('phoneAddress').value.trim();
+      const [baseLat, baseLng] = NIGERIA_STATES[state];
+
+      currentDevice = { brand, status, name, imei, state, address, baseLat, baseLng };
+
+      // Reset pin position
+      pinX = 50;
+      pinY = 50;
+      mapPin.style.left = '50%';
+      mapPin.style.top = '50%';
+      mapPin.style.display = 'flex';
+
+      // Show device panel
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('deviceLoaded').style.display = 'flex';
+      document.getElementById('editInfoBtn').style.display = 'inline-block';
+
+      // Populate fields
+      document.getElementById('phoneMockupContainer').innerHTML = getPhoneSVG(brand);
+      document.getElementById('dispName').textContent = name;
+      document.getElementById('dispBrand').textContent = brand;
+      document.getElementById('dispImei').textContent = imei;
+      document.getElementById('dispLocation').textContent = `${address}, ${state} State, Nigeria`;
+      document.getElementById('dispCoords').textContent = `${baseLat.toFixed(4)}° N, ${baseLng.toFixed(4)}° E`;
+      document.getElementById('mapCityLabel').textContent = address;
+      document.getElementById('mapStateLabel').textContent = `${state} State`;
+
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const statusBadge = document.getElementById('dispStatusBadge');
+      const alertBox = document.getElementById('dispAlertBox');
+      const alertIcon = document.getElementById('dispAlertIcon');
+      const alertTitle = document.getElementById('dispAlertTitle');
+      const alertSub = document.getElementById('dispAlertSub');
+
+      if (status === 'ONLINE') {
+        document.getElementById('deviceHeaderTitle').textContent = '● Tracking Device (Live)...';
+        statusBadge.className = 'status-badge online';
+        statusBadge.textContent = '● Online';
+        alertBox.className = 'alert-box online';
+        alertIcon.textContent = '●';
+        alertTitle.textContent = 'Device Currently Online';
+        alertSub.textContent = `Active GPS Lock • Updated at ${nowStr}`;
+        document.getElementById('dispLocHeader').textContent = '📍 Live Location Info';
+        mapPin.classList.add('online');
+        pinPath.setAttribute('fill', '#1aff64');
+        pinTooltip.className = 'pin-tooltip';
+        pinTooltipTitle.textContent = `${name} (Online)`;
+        pinTooltipTime.textContent = `Live • ${address}`;
+        addLog(`Connected to ${name} (${brand}) — Status: ONLINE.`);
+        isPlaying = false;
+        startMovement();
+      } else {
+        pauseMovement();
+        document.getElementById('deviceHeaderTitle').textContent = '● Tracking Device...';
+        statusBadge.className = 'status-badge offline';
+        statusBadge.textContent = '● Offline';
+        alertBox.className = 'alert-box offline';
+        alertIcon.textContent = '▲';
+        alertTitle.textContent = 'Device Currently Offline';
+        alertSub.textContent = `Last Seen: ${nowStr}, Today`;
+        document.getElementById('dispLocHeader').textContent = '📍 Location Info (Last Known)';
+        mapPin.classList.remove('online');
+        pinPath.setAttribute('fill', '#ff3b3b');
+        pinTooltip.className = 'pin-tooltip offline';
+        pinTooltipTitle.textContent = 'Last Seen';
+        pinTooltipTime.textContent = `${nowStr} • ${address}`;
+        addLog(`Loaded ${name} (${brand}) — Status: OFFLINE.`, true);
+      }
+
+      updatePlaybackButtons();
+      closeModal();
+      showToast(`${name} added successfully.`);
+    });
+
+    // Map view / Satellite toggle
+    const mapStage = document.getElementById('mapStage');
+    const tabMapView = document.getElementById('tabMapView');
+    const tabSatellite = document.getElementById('tabSatellite');
+    tabMapView.addEventListener('click', () => {
+      mapStage.classList.remove('satellite');
+      tabMapView.classList.add('active');
+      tabSatellite.classList.remove('active');
+    });
+    tabSatellite.addEventListener('click', () => {
+      mapStage.classList.add('satellite');
+      tabSatellite.classList.add('active');
+      tabMapView.classList.remove('active');
+    });
+
+    // Map zoom
+    let zoom = 1;
+    const mapInner = document.getElementById('mapCanvasInner');
+    document.getElementById('zoomIn').addEventListener('click', () => {
+      zoom = Math.min(2, zoom + 0.15);
+      mapInner.style.transform = `scale(${zoom})`;
+    });
+    document.getElementById('zoomOut').addEventListener('click', () => {
+      zoom = Math.max(0.8, zoom - 0.15);
+      mapInner.style.transform = `scale(${zoom})`;
+    });
+    document.getElementById('recenter').addEventListener('click', () => {
+      zoom = 1;
+      pinX = 50;
+      pinY = 50;
+      mapInner.style.transform = `scale(1)`;
+      mapPin.style.left = '50%';
+      mapPin.style.top = '50%';
+      showToast('Map recentered.');
+    });
+
+    // Sidebar tabs
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        addLog(`Switched view to ${item.dataset.tab}`);
+      });
+    });
+
+    // Quick actions
+    document.querySelectorAll('.action-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        if (!currentDevice) {
+          showToast('Please add a phone first.');
+          openModal();
+          return;
+        }
+        addLog(`Action executed: ${action} on ${currentDevice.name}`);
+        showToast(`${action} sent to ${currentDevice.name}`);
+      });
+    });
+  </script>
+</body>
+</html>
