@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> INEC </title>
+
+<style>
+:root {
+  --inec-green: #006837;
+  --inec-green-dark: #004d29;
+  --inec-green-light: #008751;
+  --inec-tint: #eaf5ef;
+  --inec-gold: #c8a000;
+  --light: #f3f7f5;
+  --border: #d8e5de;
+  --muted: #5f7167;
+  --danger: #c0392b;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--light);
+  color: #1f3328;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* LOGIN OVERLAY */
+
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--inec-green-dark) 0%, var(--inec-green-light) 100%);
+  padding: 20px;
+}
+
+.login-card {
+  background: white;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 14px;
+  padding: 36px 30px;
+  border-top: 5px solid var(--inec-gold);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.inec-logo {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.login-brand h2 {
+  font-size: 20px;
+  color: var(--inec-green-dark);
+}
+
+.login-brand small {
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.login-card h1 {
+  font-size: 20px;
+  margin-bottom: 6px;
+  color: var(--inec-green-dark);
+}
+
+.login-card > p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+
+.login-error {
+  display: none;
+  background: #fdecea;
+  color: var(--danger);
+  border: 1px solid #f5c6cb;
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 11px;
+  margin-bottom: 15px;
+}
+
+.login-error.show {
+  display: block;
+}
+
+.login-toggle {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.login-toggle a {
+  color: var(--inec-green);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.login-toggle a:hover {
+  text-decoration: underline;
+}
+
+.app-wrapper {
+  display: none;
+}
+
+.app-wrapper.visible {
+  display: block;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 255px;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background: var(--inec-green-dark);
+  color: white;
+  padding: 25px 16px;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 5px 35px;
+}
+
+.brand h2 {
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+
+.brand small {
+  font-size: 8px;
+  color: #cbe3d6;
+  letter-spacing: 1px;
+}
+
+.menu-title {
+  color: #a9cbb9;
+  font-size: 10px;
+  padding: 0 12px;
+  margin-bottom: 13px;
+  letter-spacing: 1.5px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 12px;
+  color: #dcebe3;
+  text-decoration: none;
+  border-radius: 7px;
+  margin-bottom: 5px;
+  font-size: 12px;
+  transition: .2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background: var(--inec-green-light);
+  color: white;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  border-top: 1px solid #1f6b47;
+  padding-top: 18px;
+  font-size: 11px;
+  color: #cbe3d6;
+}
+
+/* MAIN */
+
+.main {
+  margin-left: 255px;
+  min-height: 100vh;
+}
+
+.topbar {
+  background: white;
+  height: 72px;
+  padding: 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 3px solid var(--inec-green);
+}
+
+.topbar h3 {
+  font-size: 14px;
+  color: var(--inec-green-dark);
+}
+
+.admin {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--inec-tint);
+  color: var(--inec-green-dark);
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.logout-btn {
+  background: var(--inec-tint);
+  color: var(--inec-green-dark);
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: bold;
+  margin-left: 8px;
+}
+
+.logout-btn:hover {
+  background: #fdecea;
+  color: var(--danger);
+  border-color: #f5c6cb;
+}
+
+.content {
+  padding: 30px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  gap: 15px;
+}
+
+.heading h1 {
+  font-size: 25px;
+  margin-bottom: 8px;
+  color: var(--inec-green-dark);
+}
+
+.heading p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.btn {
+  background: var(--inec-green);
+  color: white;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.btn:hover {
+  background: var(--inec-green-dark);
+}
+
+.btn-danger {
+  background: #fdecea;
+  color: var(--danger);
+  border: 1px solid #f5c6cb;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.btn-danger:hover {
+  background: var(--danger);
+  color: white;
+}
+
+.btn-full {
+  width: 100%;
+  padding: 13px;
+  font-size: 12px;
+}
+
+/* TABS */
+
+.tab-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  background: white;
+  color: var(--inec-green-dark);
+  border: 1px solid var(--border);
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: bold;
+  transition: .2s;
+}
+
+.tab-btn:hover {
+  background: var(--inec-tint);
+}
+
+.tab-btn.active {
+  background: var(--inec-green);
+  color: white;
+  border-color: var(--inec-green);
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.party-badge {
+  background: var(--inec-tint);
+  color: var(--inec-green-dark);
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: bold;
+  display: inline-block;
+  border: 1px solid #c5dfd0;
+}
+
+/* CANDIDATE EYE ICON */
+
+.candidate-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eye-btn {
+  background: var(--inec-tint);
+  color: var(--inec-green-dark);
+  border: 1px solid var(--border);
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: .2s;
+}
+
+.eye-btn:hover {
+  background: var(--inec-green);
+  color: white;
+  border-color: var(--inec-green);
+}
+
+/* VOTE MODAL */
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 77, 41, 0.55);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal-box {
+  background: white;
+  width: 100%;
+  max-width: 390px;
+  border-radius: 12px;
+  padding: 26px;
+  text-align: center;
+  border-top: 4px solid var(--inec-gold);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.modal-icon {
+  width: 48px;
+  height: 48px;
+  background: var(--inec-tint);
+  color: var(--inec-green-dark);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  margin: 0 auto 14px;
+}
+
+.modal-box h3 {
+  font-size: 16px;
+  color: var(--inec-green-dark);
+  margin-bottom: 4px;
+}
+
+.modal-party {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.vote-result {
+  background: var(--light);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 18px 14px;
+  margin-bottom: 20px;
+}
+
+.vote-result strong {
+  display: block;
+  font-size: 22px;
+  color: var(--inec-green-dark);
+  margin-bottom: 4px;
+}
+
+.vote-result span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* BANNER */
+
+.banner {
+  background: var(--inec-green);
+  color: white;
+  border-radius: 12px;
+  padding: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  gap: 15px;
+  border-left: 6px solid var(--inec-gold);
+}
+
+.banner h2 {
+  font-size: 20px;
+  margin: 8px 0;
+}
+
+.banner p {
+  font-size: 11px;
+  color: #dcebe3;
+}
+
+.banner-label {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #cbe3d6;
+}
+
+.project-status {
+  background: var(--inec-green-dark);
+  color: #e4f7ec;
+  padding: 9px 12px;
+  border-radius: 20px;
+  font-size: 10px;
+}
+
+/* STATISTICS */
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-title h2 {
+  font-size: 15px;
+  color: var(--inec-green-dark);
+}
+
+.section-title p {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 19px;
+}
+
+.stat-icon {
+  width: 39px;
+  height: 39px;
+  background: var(--inec-tint);
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: var(--inec-green);
+  font-size: 20px;
+  margin-bottom: 15px;
+}
+
+.stat-card h2 {
+  font-size: 27px;
+  margin-bottom: 7px;
+  color: var(--inec-green-dark);
+}
+
+.stat-card strong {
+  font-size: 11px;
+}
+
+.stat-card p {
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 7px;
+}
+
+/* PANELS */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.panel h2 {
+  font-size: 14px;
+  color: var(--inec-green-dark);
+  margin-bottom: 5px;
+}
+
+.panel > p {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.lga-list {
+  margin-top: 15px;
+}
+
+.lga {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.lga:last-child {
+  border-bottom: none;
+}
+
+.lga strong {
+  font-size: 12px;
+}
+
+.lga small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+  font-size: 10px;
+}
+
+.lga span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.empty {
+  text-align: center;
+  padding: 45px 15px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.empty-icon {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+/* TABLES */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  min-width: 500px;
+}
+
+th, td {
+  text-align: left;
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+
+th {
+  background: var(--inec-tint);
+  color: var(--inec-green-dark);
+  font-size: 10px;
+}
+
+td input.cell-input {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+/* FORMS */
+
+.form-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+}
+
+.form-group {
+  margin-bottom: 17px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 11px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: none;
+  background: white;
+  font-size: 12px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--inec-green);
+}
+
+.save-msg {
+  display: none;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--inec-tint);
+  color: var(--inec-green-dark);
+  border: 1px solid #b8d8c6;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.save-msg.show {
+  display: block;
+}
+
+footer {
+  padding: 20px 0;
+  color: var(--muted);
+  font-size: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mobile-menu {
+  display: none;
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  color: var(--inec-green-dark);
+}
+
+/* MOBILE */
+
+@media(max-width: 1000px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid, .form-row, .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width: 700px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: .25s;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .main {
+    margin-left: 0;
+  }
+
+  .mobile-menu {
+    display: block;
+  }
+
+  .topbar {
+    padding: 0 15px;
+    gap: 12px;
+  }
+
+  .content {
+    padding: 20px 14px;
+  }
+
+  .heading {
+    align-items: flex-start;
+  }
+
+  .heading h1 {
+    font-size: 20px;
+  }
+
+  .heading p {
+    line-height: 1.5;
+  }
+
+  .banner {
+    flex-wrap: wrap;
+  }
+
+  .banner h2 {
+    font-size: 16px;
+  }
+
+  .stats {
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 13px;
+  }
+
+  .stat-card h2 {
+    font-size: 22px;
+  }
+
+  footer {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN SCREEN -->
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <!-- INEC Inline SVG Emblem -->
+      <svg class="inec-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="INEC Emblem">
+        <circle cx="50" cy="50" r="47" fill="#006837" stroke="#c8a000" stroke-width="4"/>
+        <circle cx="50" cy="50" r="39" fill="#ffffff" stroke="#004d29" stroke-width="2"/>
+        <rect x="20" y="34" width="60" height="32" rx="4" fill="#006837"/>
+        <path d="M35 28 L50 16 L65 28 Z" fill="#c8a000"/>
+        <text x="50" y="55" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="18" fill="#ffffff" letter-spacing="1">INEC</text>
+        <path d="M40 76 L47 83 L62 69" fill="none" stroke="#006837" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h2> INEC 2027</h2>
+        <small>INEC ·  ELECTION MONITOR</small>
+      </div>
+    </div>
+
+    <h1 id="authTitle">Election Login</h1>
+    <p id="authSubtitle">Sign in to access the 2026/2027 election monitoring dashboard.</p>
+
+    <div class="login-error" id="authError"></div>
+
+    <form id="authForm">
+      <div class="form-group">
+        <label for="authEmail">Email Address</label>
+        <input type="email" id="authEmail" placeholder="you@example.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="authPassword">Password</label>
+        <input type="password" id="authPassword" placeholder="Enter password" minlength="6" required>
+      </div>
+
+      <button class="btn btn-full" type="submit" id="authSubmitBtn">Sign In</button>
+    </form>
+
+    <div class="login-toggle">
+      <span id="authToggleText">Don't have an account?</span>
+      <a href="#" id="authToggleLink">Create Account</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+
+<div class="app-wrapper" id="appWrapper">
+
+  <!-- SIDEBAR -->
+
+  <aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+      <!-- INEC Inline SVG Emblem -->
+      <svg class="inec-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="INEC Emblem">
+        <circle cx="50" cy="50" r="47" fill="#006837" stroke="#c8a000" stroke-width="4"/>
+        <circle cx="50" cy="50" r="39" fill="#ffffff" stroke="#004d29" stroke-width="2"/>
+        <rect x="20" y="34" width="60" height="32" rx="4" fill="#006837"/>
+        <path d="M35 28 L50 16 L65 28 Z" fill="#c8a000"/>
+        <text x="50" y="55" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="18" fill="#ffffff" letter-spacing="1">INEC</text>
+        <path d="M40 76 L47 83 L62 69" fill="none" stroke="#006837" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h2> INEC 2027</h2>
+        <small>INEC ·  ELECTION MONITOR</small>
+      </div>
+    </div>
+
+    <div class="menu-title">MAIN MENU</div>
+
+    <a href="#" class="nav-link" data-page="dashboard">▦ Dashboard</a>
+    <a href="#" class="nav-link active" data-page="elections">☑ Elections</a>
+    <a href="#" class="nav-link" data-page="surveys">▤ Survey Management</a>
+    <a href="#" class="nav-link" data-page="responses">♙ Responses</a>
+    <a href="#" class="nav-link" data-page="lgas">⌖ LGA Monitoring</a>
+    <a href="#" class="nav-link" data-page="reports">▥ Reports & Analytics</a>
+    <a href="#" class="nav-link" data-page="officers">♙ Officer Management</a>
+    <a href="#" class="nav-link" data-page="audit">◷ Audit Logs</a>
+    <a href="#" class="nav-link" data-page="settings">⚙ Settings</a>
+
+    <div class="sidebar-bottom">
+      <p>🛡 INEC Theme · Secure Platform</p>
+      <p style="margin-top:12px">© 2027 </p>
+    </div>
+
+  </aside>
+
+  <!-- MAIN -->
+
+  <main class="main">
+
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:15px">
+        <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+        <h3 id="pageTitle">☑ Elections</h3>
+      </div>
+
+      <div class="admin">
+        <div class="avatar" id="userAvatar">AD</div>
+        <div>
+          <strong id="userEmailDisplay">Administrator</strong>
+          <p style="color:#5f7167;margin-top:4px">Authenticated User</p>
+        </div>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+
+      <section class="page" id="dashboard">
+
+        <div class="heading">
+          <div>
+            <h1>Overview Dashboard</h1>
+            <p>Welcome to Idependent Electoral Commission 2027.</p>
+          </div>
+          <button class="btn" onclick="showPage('surveys')">+ Create Survey</button>
+        </div>
+
+        <div class="banner">
+          <div>
+            <div class="banner-label">PROJECT OVERVIEW</div>
+            <h2>Idependent Electoral Commission 2027</h2>
+            <p>Political opinion monitoring · Rivers State, Nigeria</p>
+          </div>
+          <div class="project-status">● Project Setup</div>
+        </div>
+
+        <div class="section-title">
+          <div>
+            <h2>Monitoring Overview</h2>
+            <p>Summary of platform activity</p>
+          </div>
+        </div>
+
+        <div class="stats">
+
+          <div class="stat-card">
+            <div class="stat-icon">♙</div>
+            <h2 id="totalResponses">0</h2>
+            <strong>Total Responses</strong>
+            <p>Anonymous survey responses</p>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">⌖</div>
+            <h2>4</h2>
+            <strong>LGAs Covered</strong>
+            <p>Ogoni geographical coverage</p>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">▤</div>
+            <h2 id="activeSurveys">0</h2>
+            <strong>Surveys Created</strong>
+            <p>Survey management</p>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">◷</div>
+            <h2>0</h2>
+            <strong>Pending Reviews</strong>
+            <p>Awaiting administrative review</p>
+          </div>
+
+        </div>
+
+        <div class="grid">
+
+          <div class="panel">
+            <h2>Responses by LGA</h2>
+            <p>Aggregated survey coverage</p>
+
+            <div class="empty">
+              <div class="empty-icon">▥</div>
+              <strong>No survey data available</strong>
+              <p style="margin-top:7px">
+                Chart information will appear when valid survey data is available.
+              </p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Geographical Coverage</h2>
+            <p>Four Ogoni LGAs</p>
+
+            <div class="lga-list">
+              <div class="lga">
+                <div><strong>Khana</strong><small>Rivers State</small></div>
+                <span>0 responses</span>
+              </div>
+
+              <div class="lga">
+                <div><strong>Gokana</strong><small>Rivers State</small></div>
+                <span>0 responses</span>
+              </div>
+
+              <div class="lga">
+                <div><strong>Tai</strong><small>Rivers State</small></div>
+                <span>0 responses</span>
+              </div>
+
+              <div class="lga">
+                <div><strong>Eleme</strong><small>Rivers State</small></div>
+                <span>0 responses</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="panel">
+          <h2>Recent Activity</h2>
+          <p>Latest administrative updates</p>
+          <div class="empty">
+            <div class="empty-icon">◷</div>
+            No recent activity.
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ELECTIONS -->
+
+      <section class="page active" id="elections">
+        <div class="heading">
+          <div>
+            <h1>Elections 2026/2027</h1>
+            <p>View candidates contesting for President of Nigeria and Rivers State House of Representatives (Ogoni constituencies). Click the eye icon beside a candidate to view votes.</p>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="showElectionTab('president', this)">President (2026/2027)</button>
+          <button class="tab-btn" onclick="showElectionTab('house-of-reps', this)">Rivers State House of Reps</button>
+          <button class="tab-btn" onclick="showElectionTab('enter-votes', this)">✎ Enter Votes</button>
+          <button class="tab-btn" onclick="showElectionTab('add-table', this)">+ Add Table</button>
+        </div>
+
+        <!-- PRESIDENT TAB -->
+        <div class="tab-content active" id="tab-president">
+          <div class="panel">
+            <h2>Nigeria Presidential Contesters (2026/2027)</h2>
+            <p>Final list of presidential candidates and running mates (INEC 2027 General Election — January 16, 2027)</p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Presidential Candidate</th>
+                    <th>Running Mate</th>
+                    <th>Party</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>1</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Bola Ahmed Tinubu', 'APC')">👁</button><strong>Bola Ahmed Tinubu</strong></div></td><td>Kashim Shettima</td><td><span class="party-badge">APC</span></td></tr>
+                  <tr><td>2</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Atiku Abubakar', 'ADC')">👁</button><strong>Atiku Abubakar</strong></div></td><td>Chibuike Rotimi Amaechi</td><td><span class="party-badge">ADC</span></td></tr>
+                  <tr><td>3</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Peter Gregory Obi', 'NDC')">👁</button><strong>Peter Gregory Obi</strong></div></td><td>Musa Mohammed Rabiu Kwankwaso</td><td><span class="party-badge">NDC</span></td></tr>
+                  <tr><td>4</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Sandy Ojang Onor', 'PDP')">👁</button><strong>Sandy Ojang Onor</strong></div></td><td>Umaru Babangida</td><td><span class="party-badge">PDP</span></td></tr>
+                  <tr><td>5</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Adewole Ebenezer Adebayo', 'SDP')">👁</button><strong>Adewole Ebenezer Adebayo</strong></div></td><td>Usman Muhammed Bugaje</td><td><span class="party-badge">SDP</span></td></tr>
+                  <tr><td>6</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Sunday Chibuzo Okereke', 'LP')">👁</button><strong>Sunday Chibuzo Okereke</strong></div></td><td>Hajja Bintu Konto</td><td><span class="party-badge">LP</span></td></tr>
+                  <tr><td>7</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Omoyele Sowore', 'AAC')">👁</button><strong>Omoyele Sowore</strong></div></td><td>Haruna Garba Magashi</td><td><span class="party-badge">AAC</span></td></tr>
+                  <tr><td>8</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Oluseyi Abiodun Makinde', 'APM')">👁</button><strong>Oluseyi Abiodun Makinde</strong></div></td><td>Musa Lawal Daura</td><td><span class="party-badge">APM</span></td></tr>
+                  <tr><td>9</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Donald Duke', 'PRP')">👁</button><strong>Donald Duke</strong></div></td><td>Mohammed Sule</td><td><span class="party-badge">PRP</span></td></tr>
+                  <tr><td>10</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Rufai Adekunle Omo-Aje', 'AA')">👁</button><strong>Rufai Adekunle Omo-Aje</strong></div></td><td>Shehu Hussaini</td><td><span class="party-badge">AA</span></td></tr>
+                  <tr><td>11</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Aliyu Abbas-Bin', 'ADP')">👁</button><strong>Aliyu Abbas-Bin</strong></div></td><td>Chinazam Ike</td><td><span class="party-badge">ADP</span></td></tr>
+                  <tr><td>12</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Kabiru Yusuf', 'APP')">👁</button><strong>Kabiru Yusuf</strong></div></td><td>Peace Egobia Ofordile</td><td><span class="party-badge">APP</span></td></tr>
+                  <tr><td>13</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Sunday Adenuga', 'BP')">👁</button><strong>Sunday Adenuga</strong></div></td><td>Usman Turaki Mustapha</td><td><span class="party-badge">BP</span></td></tr>
+                  <tr><td>14</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Moses Olusoji Adebisi', 'DLA')">👁</button><strong>Moses Olusoji Adebisi</strong></div></td><td>Nafisat Usaku Abubakar</td><td><span class="party-badge">DLA</span></td></tr>
+                  <tr><td>15</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Ada Elizabeth Fredrick Okwori', 'NDP')">👁</button><strong>Ada Elizabeth Fredrick Okwori</strong></div></td><td>Uchenna Anthony Chukwuemeka</td><td><span class="party-badge">NDP</span></td></tr>
+                  <tr><td>16</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Nkem Esther Okereke', 'NRM')">👁</button><strong>Nkem Esther Okereke</strong></div></td><td>Nasir Muhammed Sulaiman</td><td><span class="party-badge">NRM</span></td></tr>
+                  <tr><td>17</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Peter Ada Agada', 'YPP')">👁</button><strong>Peter Ada Agada</strong></div></td><td>Patience Ndidi Key</td><td><span class="party-badge">YPP</span></td></tr>
+                  <tr><td>18</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Daniel Daberechukwu Nwanyanwu', 'ZLP')">👁</button><strong>Daniel Daberechukwu Nwanyanwu</strong></div></td><td>Hassan Khalid</td><td><span class="party-badge">ZLP</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- HOUSE OF REPS TAB -->
+        <div class="tab-content" id="tab-house-of-reps">
+
+          <div class="panel">
+            <h2>1. Khana/Gokana Federal Constituency (11 Candidates)</h2>
+            <p>Rivers State House of Representatives</p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Candidate Name</th>
+                    <th>Political Party</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>1</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Zuguru Beauty Dorka', 'Action Alliance (AA)')">👁</button><strong>Zuguru Beauty Dorka</strong></div></td><td><span class="party-badge">Action Alliance (AA)</span></td></tr>
+                  <tr><td>2</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Gbaragba Dumka Neebee', 'African Democratic Congress (ADC)')">👁</button><strong>Gbaragba Dumka Neebee</strong></div></td><td><span class="party-badge">African Democratic Congress (ADC)</span></td></tr>
+                  <tr><td>3</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Dekor Dumnamene Robinson', 'All Progressives Congress (APC)')">👁</button><strong>Dekor Dumnamene Robinson</strong></div></td><td><span class="party-badge">All Progressives Congress (APC)</span></td></tr>
+                  <tr><td>4</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Gboeodom Stanley Ledeebari', 'Action Peoples Party (APP)')">👁</button><strong>Gboeodom Stanley Ledeebari</strong></div></td><td><span class="party-badge">Action Peoples Party (APP)</span></td></tr>
+                  <tr><td>5</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Gani Ekpobari Martin', 'Democratic Leadership Alliance (DLA)')">👁</button><strong>Gani Ekpobari Martin</strong></div></td><td><span class="party-badge">Democratic Leadership Alliance (DLA)</span></td></tr>
+                  <tr><td>6</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Sunday Kenule Leyiga', 'Labour Party (LP)')">👁</button><strong>Sunday Kenule Leyiga</strong></div></td><td><span class="party-badge">Labour Party (LP)</span></td></tr>
+                  <tr><td>7</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Mikko Normate', 'Nigeria Democratic Congress (NDC)')">👁</button><strong>Mikko Normate</strong></div></td><td><span class="party-badge">Nigeria Democratic Congress (NDC)</span></td></tr>
+                  <tr><td>8</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Gbabi Gbabi Alelaelo', 'National Democratic Party (NDP)')">👁</button><strong>Gbabi Gbabi Alelaelo</strong></div></td><td><span class="party-badge">National Democratic Party (NDP)</span></td></tr>
+                  <tr><td>9</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Buradum Baribefe Daniel', 'New Nigeria Peoples Party (NNPP)')">👁</button><strong>Buradum Baribefe Daniel</strong></div></td><td><span class="party-badge">New Nigeria Peoples Party (NNPP)</span></td></tr>
+                  <tr><td>10</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Fyneface Promise', 'Peoples Democratic Party (PDP)')">👁</button><strong>Fyneface Promise</strong></div></td><td><span class="party-badge">Peoples Democratic Party (PDP)</span></td></tr>
+                  <tr><td>11</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Neebarisere Victor', 'Young Progressives Party (YPP)')">👁</button><strong>Neebarisere Victor</strong></div></td><td><span class="party-badge">Young Progressives Party (YPP)</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>2. Eleme/Tai/Oyigbo Federal Constituency (11 Candidates)</h2>
+            <p>Covers the Ogoni LGAs of Eleme and Tai alongside Oyigbo</p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Candidate Name</th>
+                    <th>Political Party</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>1</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Wai-Ogosu Obarine', 'African Democratic Congress (ADC)')">👁</button><strong>Wai-Ogosu Obarine</strong></div></td><td><span class="party-badge">African Democratic Congress (ADC)</span></td></tr>
+                  <tr><td>2</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Nwoke Jonathan Sorbari', 'Action Democratic Party (ADP)')">👁</button><strong>Nwoke Jonathan Sorbari</strong></div></td><td><span class="party-badge">Action Democratic Party (ADP)</span></td></tr>
+                  <tr><td>3</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Nwaeke Felix Uche', 'All Progressives Congress (APC)')">👁</button><strong>Nwaeke Felix Uche</strong></div></td><td><span class="party-badge">All Progressives Congress (APC)</span></td></tr>
+                  <tr><td>4</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Naabe Barideton Perkins', 'Allied Peoples Movement (APM)')">👁</button><strong>Naabe Barideton Perkins</strong></div></td><td><span class="party-badge">Allied Peoples Movement (APM)</span></td></tr>
+                  <tr><td>5</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Kpurugbara Kenneth', 'Action Peoples Party (APP)')">👁</button><strong>Kpurugbara Kenneth</strong></div></td><td><span class="party-badge">Action Peoples Party (APP)</span></td></tr>
+                  <tr><td>6</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Davies Mba Saloka', 'Democratic Leadership Alliance (DLA)')">👁</button><strong>Davies Mba Saloka</strong></div></td><td><span class="party-badge">Democratic Leadership Alliance (DLA)</span></td></tr>
+                  <tr><td>7</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Gbali Chisom', 'Nigeria Democratic Congress (NDC)')">👁</button><strong>Gbali Chisom</strong></div></td><td><span class="party-badge">Nigeria Democratic Congress (NDC)</span></td></tr>
+                  <tr><td>8</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Moses Okechukwu', 'Peoples Democratic Party (PDP)')">👁</button><strong>Moses Okechukwu</strong></div></td><td><span class="party-badge">Peoples Democratic Party (PDP)</span></td></tr>
+                  <tr><td>9</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Oluka-Nwafor Igwe Emmanuel', 'Peoples Redemption Party (PRP)')">👁</button><strong>Oluka-Nwafor Igwe Emmanuel</strong></div></td><td><span class="party-badge">Peoples Redemption Party (PRP)</span></td></tr>
+                  <tr><td>10</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Okechukwu Kingsley', 'Young Progressives Party (YPP)')">👁</button><strong>Okechukwu Kingsley</strong></div></td><td><span class="party-badge">Young Progressives Party (YPP)</span></td></tr>
+                  <tr><td>11</td><td><div class="candidate-cell"><button class="eye-btn" title="View votes" onclick="viewVotes('Akara Harry Enyinna', 'Zenith Labour Party (ZLP)')">👁</button><strong>Akara Harry Enyinna</strong></div></td><td><span class="party-badge">Zenith Labour Party (ZLP)</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ENTER VOTES TAB -->
+        <div class="tab-content" id="tab-enter-votes">
+          <div class="panel">
+            <h2>Record Candidate Votes</h2>
+            <p style="margin-bottom:18px">Select a candidate and enter their total votes. Once saved, clicking the eye icon (👁) beside their name in the Elections tabs will show this vote count.</p>
+
+            <form id="enterVoteForm">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="voteCandidateSelect">Select Candidate</label>
+                  <select id="voteCandidateSelect" required>
+                    <option value="">-- Choose a Candidate --</option>
+                    <optgroup label="President (2026/2027)">
+                      <option value="Bola Ahmed Tinubu">Bola Ahmed Tinubu (APC)</option>
+                      <option value="Atiku Abubakar">Atiku Abubakar (ADC)</option>
+                      <option value="Peter Gregory Obi">Peter Gregory Obi (NDC)</option>
+                      <option value="Sandy Ojang Onor">Sandy Ojang Onor (PDP)</option>
+                      <option value="Adewole Ebenezer Adebayo">Adewole Ebenezer Adebayo (SDP)</option>
+                      <option value="Sunday Chibuzo Okereke">Sunday Chibuzo Okereke (LP)</option>
+                      <option value="Omoyele Sowore">Omoyele Sowore (AAC)</option>
+                      <option value="Oluseyi Abiodun Makinde">Oluseyi Abiodun Makinde (APM)</option>
+                      <option value="Donald Duke">Donald Duke (PRP)</option>
+                      <option value="Rufai Adekunle Omo-Aje">Rufai Adekunle Omo-Aje (AA)</option>
+                      <option value="Aliyu Abbas-Bin">Aliyu Abbas-Bin (ADP)</option>
+                      <option value="Kabiru Yusuf">Kabiru Yusuf (APP)</option>
+                      <option value="Sunday Adenuga">Sunday Adenuga (BP)</option>
+                      <option value="Moses Olusoji Adebisi">Moses Olusoji Adebisi (DLA)</option>
+                      <option value="Ada Elizabeth Fredrick Okwori">Ada Elizabeth Fredrick Okwori (NDP)</option>
+                      <option value="Nkem Esther Okereke">Nkem Esther Okereke (NRM)</option>
+                      <option value="Peter Ada Agada">Peter Ada Agada (YPP)</option>
+                      <option value="Daniel Daberechukwu Nwanyanwu">Daniel Daberechukwu Nwanyanwu (ZLP)</option>
+                    </optgroup>
+                    <optgroup label="Khana/Gokana Federal Constituency">
+                      <option value="Zuguru Beauty Dorka">Zuguru Beauty Dorka (AA)</option>
+                      <option value="Gbaragba Dumka Neebee">Gbaragba Dumka Neebee (ADC)</option>
+                      <option value="Dekor Dumnamene Robinson">Dekor Dumnamene Robinson (APC)</option>
+                      <option value="Gboeodom Stanley Ledeebari">Gboeodom Stanley Ledeebari (APP)</option>
+                      <option value="Gani Ekpobari Martin">Gani Ekpobari Martin (DLA)</option>
+                      <option value="Sunday Kenule Leyiga">Sunday Kenule Leyiga (LP)</option>
+                      <option value="Mikko Normate">Mikko Normate (NDC)</option>
+                      <option value="Gbabi Gbabi Alelaelo">Gbabi Gbabi Alelaelo (NDP)</option>
+                      <option value="Buradum Baribefe Daniel">Buradum Baribefe Daniel (NNPP)</option>
+                      <option value="Fyneface Promise">Fyneface Promise (PDP)</option>
+                      <option value="Neebarisere Victor">Neebarisere Victor (YPP)</option>
+                    </optgroup>
+                    <optgroup label="Eleme/Tai/Oyigbo Federal Constituency">
+                      <option value="Wai-Ogosu Obarine">Wai-Ogosu Obarine (ADC)</option>
+                      <option value="Nwoke Jonathan Sorbari">Nwoke Jonathan Sorbari (ADP)</option>
+                      <option value="Nwaeke Felix Uche">Nwaeke Felix Uche (APC)</option>
+                      <option value="Naabe Barideton Perkins">Naabe Barideton Perkins (APM)</option>
+                      <option value="Kpurugbara Kenneth">Kpurugbara Kenneth (APP)</option>
+                      <option value="Davies Mba Saloka">Davies Mba Saloka (DLA)</option>
+                      <option value="Gbali Chisom">Gbali Chisom (NDC)</option>
+                      <option value="Moses Okechukwu">Moses Okechukwu (PDP)</option>
+                      <option value="Oluka-Nwafor Igwe Emmanuel">Oluka-Nwafor Igwe Emmanuel (PRP)</option>
+                      <option value="Okechukwu Kingsley">Okechukwu Kingsley (YPP)</option>
+                      <option value="Akara Harry Enyinna">Akara Harry Enyinna (ZLP)</option>
+                    </optgroup>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="voteCountInput">Number of Votes</label>
+                  <input type="number" id="voteCountInput" min="0" placeholder="e.g. 12500" required>
+                </div>
+              </div>
+
+              <button class="btn" type="submit">Save Votes</button>
+              <div class="save-msg" id="voteSaveMsg"></div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h2>Saved Vote Records</h2>
+            <p>These vote counts will display when you click the eye icon beside each candidate.</p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Candidate Name</th>
+                    <th>Recorded Votes</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="savedVotesTable">
+                  <tr><td colspan="3">No votes recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADD TABLE TAB -->
+        <div class="tab-content" id="tab-add-table">
+          <div class="panel">
+            <h2>Add Election Tables</h2>
+            <p style="margin-bottom:18px">Specify how many tables you want to generate and how many candidate rows each table should have.</p>
+
+            <form id="addTableForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="newTableTitle">Table Title / Constituency</label>
+                  <input type="text" id="newTableTitle" placeholder="e.g. Ogoni Senate / Ward Result Table" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="newTableCount">Number of Tables</label>
+                  <input type="number" id="newTableCount" min="1" max="20" value="1" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="newTableRows">Rows per Table</label>
+                  <input type="number" id="newTableRows" min="1" max="30" value="5" required>
+                </div>
+              </div>
+
+              <button class="btn" type="submit">+ Generate Table(s)</button>
+            </form>
+          </div>
+
+          <div id="customTablesContainer"></div>
+        </div>
+      </section>
+
+      <!-- SURVEYS -->
+
+      <section class="page" id="surveys">
+
+        <div class="heading">
+          <div>
+            <h1>Survey Management</h1>
+            <p>Create and manage voluntary, anonymous opinion surveys.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Create New Survey</h2>
+          <p style="margin-bottom:20px">Survey configuration</p>
+
+          <form id="surveyForm">
+
+            <div class="form-group">
+              <label>Survey Title</label>
+              <input id="surveyTitle" placeholder="Enter survey title" required>
+            </div>
+
+            <div class="form-group">
+              <label>Survey Description</label>
+              <textarea id="surveyDescription" rows="4"
+              placeholder="Describe the survey purpose"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Geographical Coverage</label>
+              <select id="surveyLga" required>
+                <option value="">Select LGA</option>
+                <option>Khana</option>
+                <option>Gokana</option>
+                <option>Tai</option>
+                <option>Eleme</option>
+                <option>All Four LGAs</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Survey Status</label>
+              <select id="surveyStatus">
+                <option>Draft</option>
+                <option>Active</option>
+                <option>Closed</option>
+              </select>
+            </div>
+
+            <button class="btn" type="submit">Save Survey</button>
+
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Created Surveys</h2>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Survey Title</th>
+                  <th>Coverage</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="surveyTable">
+                <tr><td colspan="3">No surveys created yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RESPONSES -->
+
+      <section class="page" id="responses">
+        <div class="heading">
+          <div>
+            <h1>Survey Responses</h1>
+            <p>Review anonymous and aggregated survey submissions.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="empty">
+            <div class="empty-icon">♙</div>
+            <strong>No responses available</strong>
+            <p style="margin-top:8px">Responses will appear after a survey is conducted.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- LGAS -->
+
+      <section class="page" id="lgas">
+        <div class="heading">
+          <div>
+            <h1>LGA Monitoring</h1>
+            <p>Monitor geographical survey coverage across Ogoni.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Ogoni Geographical Coverage</h2>
+
+          <div class="lga-list">
+            <div class="lga"><strong>Khana</strong><span>Not started</span></div>
+            <div class="lga"><strong>Gokana</strong><span>Not started</span></div>
+            <div class="lga"><strong>Tai</strong><span>Not started</span></div>
+            <div class="lga"><strong>Eleme</strong><span>Not started</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+
+      <section class="page" id="reports">
+        <div class="heading">
+          <div>
+            <h1>Reports & Analytics</h1>
+            <p>Aggregated survey reporting and analysis.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="empty">
+            <div class="empty-icon">▥</div>
+            <strong>No reports available</strong>
+            <p style="margin-top:8px">Reports will be generated from verified survey data.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- OFFICERS -->
+
+      <section class="page" id="officers">
+        <div class="heading">
+          <div>
+            <h1>Officer Management</h1>
+            <p>Manage authorized platform personnel.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Administrative Access</h2>
+          <p style="margin-top:8px">
+            Officer accounts and permissions will be configured after authentication is connected.
+          </p>
+        </div>
+      </section>
+
+      <!-- AUDIT -->
+
+      <section class="page" id="audit">
+        <div class="heading">
+          <div>
+            <h1>Audit Logs</h1>
+            <p>Administrative activity and system changes.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="empty">
+            <div class="empty-icon">◷</div>
+            No audit records available.
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+
+      <section class="page" id="settings">
+        <div class="heading">
+          <div>
+            <h1>System Settings</h1>
+            <p>Platform configuration.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Platform Information</h2>
+          <div class="lga-list">
+            <div class="lga"><strong>Platform Name</strong><span> 2027</span></div>
+            <div class="lga"><strong>Region</strong><span>Ogoni, Rivers State</span></div>
+            <div class="lga"><strong>Language</strong><span>English</span></div>
+            <div class="lga"><strong>Theme</strong><span>INEC Green & White</span></div>
+            <div class="lga"><strong>Project Year</strong><span>2027</span></div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>© 2027 Idependent Electoral Commission</span>
+        <span>Administrative Platform · Version 1.0</span>
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<!-- VOTE COUNT MODAL -->
+
+<div class="modal-overlay" id="voteModal" onclick="if(event.target === this) closeVoteModal()">
+  <div class="modal-box">
+    <div class="modal-icon">👁</div>
+    <h3 id="modalCandidateName">Candidate Name</h3>
+    <div class="modal-party" id="modalCandidateParty">Party</div>
+    <div class="vote-result">
+      <strong id="modalVoteCount">No election</strong>
+      <span id="modalVoteSub">No votes have been recorded yet.</span>
+    </div>
+    <button class="btn btn-full" onclick="closeVoteModal()">Close</button>
+  </div>
+</div>
+
+<!-- UI SCRIPTS -->
+
+<script>
+const links = document.querySelectorAll(".nav-link");
+const pages = document.querySelectorAll(".page");
+
+function showPage(pageId) {
+  pages.forEach(page => page.classList.remove("active"));
+  links.forEach(link => link.classList.remove("active"));
+
+  const page = document.getElementById(pageId);
+  if (!page) return;
+
+  page.classList.add("active");
+
+  const activeLink = document.querySelector(`[data-page="${pageId}"]`);
+  if (activeLink) activeLink.classList.add("active");
+
+  document.getElementById("pageTitle").textContent =
+    activeLink ? activeLink.textContent.trim() : "Dashboard";
+
+  document.getElementById("sidebar").classList.remove("open");
+}
+
+links.forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    showPage(link.dataset.page);
+  });
+});
+
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+function showElectionTab(tabId, button) {
+  document.querySelectorAll(".tab-content").forEach(tab => {
+    tab.classList.remove("active");
+  });
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  document.getElementById("tab-" + tabId).classList.add("active");
+  button.classList.add("active");
+}
+
+// VOTE STORAGE (persisted in localStorage)
+const STORAGE_KEY = "oem2027_candidate_votes";
+let candidateVotes = {};
+
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) candidateVotes = JSON.parse(saved);
+} catch (e) {
+  candidateVotes = {};
+}
+
+function saveVotesToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(candidateVotes));
+  } catch (e) {}
+}
+
+function renderSavedVotes() {
+  const tbody = document.getElementById("savedVotesTable");
+  const entries = Object.entries(candidateVotes);
+
+  if (entries.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="3">No votes recorded yet.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = "";
+  entries.forEach(([name, votes]) => {
+    const tr = document.createElement("tr");
+
+    const nameTd = document.createElement("td");
+    nameTd.innerHTML = `<strong>${name}</strong>`;
+
+    const votesTd = document.createElement("td");
+    votesTd.textContent = Number(votes).toLocaleString() + " votes";
+
+    const actionTd = document.createElement("td");
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn-danger";
+    delBtn.type = "button";
+    delBtn.textContent = "Clear";
+    delBtn.onclick = () => {
+      delete candidateVotes[name];
+      saveVotesToStorage();
+      renderSavedVotes();
+    };
+    actionTd.appendChild(delBtn);
+
+    tr.appendChild(nameTd);
+    tr.appendChild(votesTd);
+    tr.appendChild(actionTd);
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById("enterVoteForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const candidate = document.getElementById("voteCandidateSelect").value;
+  const count = parseInt(document.getElementById("voteCountInput").value, 10);
+
+  if (!candidate || isNaN(count) || count < 0) return;
+
+  candidateVotes[candidate] = count;
+  saveVotesToStorage();
+  renderSavedVotes();
+
+  const msg = document.getElementById("voteSaveMsg");
+  msg.textContent = `Saved ${count.toLocaleString()} votes for ${candidate}. Click the eye icon beside their name to view it.`;
+  msg.classList.add("show");
+
+  this.reset();
+});
+
+renderSavedVotes();
+
+// Vote modal (displays "No election" when no votes exist)
+function viewVotes(name, party) {
+  document.getElementById("modalCandidateName").textContent = name;
+  document.getElementById("modalCandidateParty").textContent = party;
+
+  const count = candidateVotes[name];
+  if (typeof count === "number") {
+    document.getElementById("modalVoteCount").textContent = count.toLocaleString() + " votes";
+    document.getElementById("modalVoteSub").textContent = "Recorded election tally";
+  } else {
+    document.getElementById("modalVoteCount").textContent = "No election";
+    document.getElementById("modalVoteSub").textContent = "No votes have been recorded yet.";
+  }
+
+  document.getElementById("voteModal").classList.add("open");
+}
+
+function closeVoteModal() {
+  document.getElementById("voteModal").classList.remove("open");
+}
+
+// ADD CUSTOM TABLES
+let tableSerial = 0;
+
+document.getElementById("addTableForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const title = document.getElementById("newTableTitle").value.trim();
+  const count = Math.min(20, Math.max(1, parseInt(document.getElementById("newTableCount").value, 10) || 1));
+  const rows = Math.min(30, Math.max(1, parseInt(document.getElementById("newTableRows").value, 10) || 5));
+  const container = document.getElementById("customTablesContainer");
+
+  for (let t = 1; t <= count; t++) {
+    tableSerial++;
+    const panel = document.createElement("div");
+    panel.className = "panel";
+
+    const tableHeading = count > 1 ? `${title} — Table ${t}` : title;
+
+    let rowsHtml = "";
+    for (let r = 1; r <= rows; r++) {
+      rowsHtml += `
+        <tr>
+          <td>${r}</td>
+          <td><input class="cell-input" type="text" placeholder="Candidate Name"></td>
+          <td><input class="cell-input" type="text" placeholder="Party (e.g. APC, PDP)"></td>
+          <td><input class="cell-input" type="number" min="0" placeholder="Votes"></td>
+        </tr>
+      `;
+    }
+
+    panel.innerHTML = `
+      <div class="panel-header">
+        <div>
+          <h2>${tableHeading}</h2>
+          <p>Custom Table #${tableSerial} · ${rows} row(s)</p>
+        </div>
+        <button class="btn-danger" type="button" onclick="this.closest('.panel').remove()">Remove</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Candidate Name</th>
+              <th>Political Party</th>
+              <th>Votes</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    container.prepend(panel);
+  }
+
+  this.reset();
+  document.getElementById("newTableCount").value = 1;
+  document.getElementById("newTableRows").value = 5;
+});
+
+// CREATE SURVEY (FRONTEND DEMO ONLY)
+let surveys = [];
+
+document.getElementById("surveyForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const title = document.getElementById("surveyTitle").value;
+  const lga = document.getElementById("surveyLga").value;
+  const status = document.getElementById("surveyStatus").value;
+
+  surveys.push({ title, lga, status });
+  renderSurveys();
+  this.reset();
+  alert("Survey added to this browser session.");
+});
+
+function renderSurveys() {
+  const table = document.getElementById("surveyTable");
+  table.innerHTML = "";
+
+  surveys.forEach(survey => {
+    const row = document.createElement("tr");
+    [survey.title, survey.lga, survey.status].forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+    table.appendChild(row);
+  });
+
+  document.getElementById("activeSurveys").textContent = surveys.length;
+}
+</script>
+
+<!-- FIREBASE AUTH MODULE -->
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC67FlNOpDNFnA-shNHsXuwoI9CPV5ZXf0",
+  authDomain: "baby-b4032.firebaseapp.com",
+  projectId: "baby-b4032",
+  storageBucket: "baby-b4032.firebasestorage.app",
+  messagingSenderId: "724571021433",
+  appId: "1:724571021433:web:0ae617463e101f591c74a8",
+  measurementId: "G-1V4J45G6WJ"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+let isRegisterMode = false;
+
+const loginScreen = document.getElementById("loginScreen");
+const appWrapper = document.getElementById("appWrapper");
+const authForm = document.getElementById("authForm");
+const authError = document.getElementById("authError");
+const authTitle = document.getElementById("authTitle");
+const authSubtitle = document.getElementById("authSubtitle");
+const authSubmitBtn = document.getElementById("authSubmitBtn");
+const authToggleText = document.getElementById("authToggleText");
+const authToggleLink = document.getElementById("authToggleLink");
+const logoutBtn = document.getElementById("logoutBtn");
+
+function showError(message) {
+  authError.textContent = message;
+  authError.classList.add("show");
+}
+
+function clearError() {
+  authError.textContent = "";
+  authError.classList.remove("show");
+}
+
+authToggleLink.addEventListener("click", (e) => {
+  e.preventDefault();
+  clearError();
+  isRegisterMode = !isRegisterMode;
+
+  if (isRegisterMode) {
+    authTitle.textContent = "Create Account";
+    authSubtitle.textContent = "Register to monitor the 2026/2027 elections.";
+    authSubmitBtn.textContent = "Create Account";
+    authToggleText.textContent = "Already have an account?";
+    authToggleLink.textContent = "Sign In";
+  } else {
+    authTitle.textContent = "Election Login";
+    authSubtitle.textContent = "Sign in to access the 2026/2027 election monitoring dashboard.";
+    authSubmitBtn.textContent = "Sign In";
+    authToggleText.textContent = "Don't have an account?";
+    authToggleLink.textContent = "Create Account";
+  }
+});
+
+authForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearError();
+
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+
+  authSubmitBtn.disabled = true;
+  authSubmitBtn.textContent = isRegisterMode ? "Creating account..." : "Signing in...";
+
+  try {
+    if (isRegisterMode) {
+      await createUserWithEmailAndPassword(auth, email, password);
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+    authForm.reset();
+  } catch (err) {
+    showError(err.message.replace("Firebase: ", ""));
+  } finally {
+    authSubmitBtn.disabled = false;
+    authSubmitBtn.textContent = isRegisterMode ? "Create Account" : "Sign In";
+  }
+});
+
+logoutBtn.addEventListener("click", async () => {
+  await signOut(auth);
+});
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    loginScreen.style.display = "none";
+    appWrapper.classList.add("visible");
+    const email = user.email || "User";
+    document.getElementById("userEmailDisplay").textContent = email;
+    document.getElementById("userAvatar").textContent = email.slice(0, 2).toUpperCase();
+    window.showPage("elections");
+  } else {
+    appWrapper.classList.remove("visible");
+    loginScreen.style.display = "flex";
+  }
+});
+</script>
+
+</body>
+</html>
